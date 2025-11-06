@@ -38,10 +38,6 @@ class CollectionShowController < CatalogController
   end
 
   configure_blacklight do |config|
-    # Our custom sub-class to limit just to docs in collection, with collection id
-    # taken from params[:collection_id]
-    config.search_builder_class = ::SearchBuilder::WithinCollectionBuilder
-
     # and we need to make sure collection_id is allowed by BL, don't totally
     # understand this, as of BL 7.25
     config.search_state_fields << :collection_id
@@ -60,7 +56,7 @@ class CollectionShowController < CatalogController
   #   collection id (UUID)
   #   the default sort order for this collection, if specified.
   def search_service_context
-    super.merge!(collection_id: collection.id, collection_default_sort_order: collection_default_sort_order, box_id: params[:box_id], folder_id: params[:folder_id])
+    super.merge!(collection_id: collection.id, default_sort_order: collection_default_sort_order, box_id: params[:box_id], folder_id: params[:folder_id], additional_processor_chain: [:within_collection])
   end
 
   # What ViewComponent class to use for a given search result on the results screen, for

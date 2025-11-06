@@ -15,6 +15,15 @@ class SearchBuilder < Blacklight::SearchBuilder
   include SearchBuilder::CustomSortLogic
   include SearchBuilder::AllSearchResultIdsBuilder
 
+  # Controller-optional extensions
+  include SearchBuilder::WithinCollectionBuilder
+  include SearchBuilder::WithinFeaturedTopicBuilder
+
+  # Overrides CustomSortLogic#default_sort_order
+  def default_sort_order
+    scope.context.dig(:default_sort_order) || super
+  end
+
   ##
   # @example Adding a new step to the processor chain
   #   self.default_processor_chain += [:add_custom_data_to_query]

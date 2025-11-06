@@ -88,9 +88,10 @@ class CatalogController < ApplicationController
   end
 
 
-  self.search_service_class = Kithe::BlacklightTools::BulkLoadingSearchService
-  Kithe::BlacklightTools::BulkLoadingSearchService.bulk_load_scope =
+  self.search_service_class = ProcessorChainSearchService
+  ProcessorChainSearchService.bulk_load_scope =
     -> { includes(:parent, :leaf_representative)  }
+  self.facet_search_service_class = ProcessorChainFacetSearchService
 
   # What ViewComponent class to use for a given search result on the results screen, for
   # Work or Collection. Called by _document_list.

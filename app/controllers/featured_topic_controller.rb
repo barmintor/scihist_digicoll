@@ -3,9 +3,6 @@ class FeaturedTopicController < CatalogController
   before_action :set_featured_topic
 
   configure_blacklight do |config|
-    # Limit just to items in the featured topic.
-    config.search_builder_class = ::SearchBuilder::WithinFeaturedTopicBuilder
-
     # And we need to make sure the :slug param is allowed by blacklight,
     # don't totally understand why, as of BL 7.25
     config.search_state_fields << :slug
@@ -13,8 +10,9 @@ class FeaturedTopicController < CatalogController
 
   private
 
+  # Limit just to items in the featured topic.
   def search_service_context
-    super.merge!(slug: params[:slug])
+    super.merge!(slug: params[:slug], additional_processor_chain: [:within_featured_topic])
   end
 
   def set_featured_topic

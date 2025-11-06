@@ -7,12 +7,14 @@ class SearchBuilder
   # since that's what we index.
   #
   # Used on CollectionShowController search within a collection
-  class WithinCollectionBuilder < ::SearchBuilder
-    class_attribute :collection_id_solr_field, default: "collection_id_ssim"
-    class_attribute :box_id_solr_field,        default: "box_tsi"
-    class_attribute :folder_id_solr_field,     default: "folder_tsi"
+  module WithinCollectionBuilder
+    extend ActiveSupport::Concern
 
-    self.default_processor_chain += [:within_collection]
+    included do
+      class_attribute :collection_id_solr_field, default: "collection_id_ssim"
+      class_attribute :box_id_solr_field,        default: "box_tsi"
+      class_attribute :folder_id_solr_field,     default: "folder_tsi"
+    end
 
     def within_collection(solr_parameters)
       solr_parameters[:fq] ||= []
@@ -22,11 +24,6 @@ class SearchBuilder
     end
 
     private
-
-    # Overrides CustomSortLogic#default_sort_order
-    def default_sort_order
-      scope.context.dig(:collection_default_sort_order) || super
-    end
 
     def collection_id
       scope.context.fetch(:collection_id)

@@ -4,10 +4,8 @@ class SearchBuilder
   # :slug needs to be provided in context.
   #
   # Used on FeaturedTopicController.
-  class WithinFeaturedTopicBuilder < ::SearchBuilder
+  module WithinFeaturedTopicBuilder
     extend ActiveSupport::Concern
-
-    self.default_processor_chain += [:within_featured_topic]
 
     def within_featured_topic(solr_parameters)
       featured_topic = FeaturedTopic.from_slug(blacklight_params[:slug])
